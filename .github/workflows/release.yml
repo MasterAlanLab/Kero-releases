@@ -176,6 +176,21 @@ jobs:
         if: runner.os == 'Windows'
         run: cargo --version && rustc --version
 
+      # macOS packaging builds the DMG installer with dmgbuild, which needs
+      # Python 3.10+; check the runner image early, trying the same locations
+      # as findPython3 in the source's apps/desktop/scripts/ci/lib.mjs.
+      - name: Check Python for the macOS disk image
+        if: runner.os == 'macOS'
+        run: |
+          for p in python3 /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3; do
+            if "$p" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
+              "$p" --version
+              exit 0
+            fi
+          done
+          echo "::error::The macOS DMG needs Python 3.10+ (dmgbuild)."
+          exit 1
+
       - name: Install dependencies
         working-directory: source
         run: pnpm install --frozen-lockfile

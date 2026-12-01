@@ -7,13 +7,16 @@ import { releaseVersion, prepareReleaseDetails } from './release-details.mjs';
 
 const repository = 'MasterAlanLab/Kero-releases';
 // `from` is the packaging suffix, `to` the public one. The Windows hotfix ZIP is
-// the installed directory that the in-app updater copies over an installation;
-// macOS and Linux updates reuse their installers.
+// the installed directory that the in-app updater copies over an installation.
+// macOS installs from the DMG; its hotfix keeps the `<arch>.zip` name the
+// in-app updater already downloads to replace the app. Linux updates reuse the .deb.
 const platforms = {
   windows: [{ key: 'win32-x64', files: [{ role: 'installer', from: 'Setup.exe', to: 'Setup.exe' },
     { role: 'hotfix', from: 'hotfix.zip', to: 'win32-x64-hotfix.zip' }] }],
-  macos: [{ key: 'darwin-arm64', files: [{ role: 'installer', from: 'arm64.zip', to: 'arm64.zip' }] },
-    { key: 'darwin-x64', files: [{ role: 'installer', from: 'x64.zip', to: 'x64.zip' }] }],
+  macos: [{ key: 'darwin-arm64', files: [{ role: 'installer', from: 'arm64.dmg', to: 'arm64.dmg' },
+    { role: 'hotfix', from: 'arm64.zip', to: 'arm64.zip' }] },
+  { key: 'darwin-x64', files: [{ role: 'installer', from: 'x64.dmg', to: 'x64.dmg' },
+    { role: 'hotfix', from: 'x64.zip', to: 'x64.zip' }] }],
   linux: [{ key: 'linux-x64', files: [{ role: 'installer', from: 'amd64.deb', to: 'amd64.deb' }] }],
 };
 
